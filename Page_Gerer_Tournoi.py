@@ -14,10 +14,14 @@ class Page_Rechercher_Tournoi(ctk.CTkFrame):
         super().__init__(master, fg_color="white")
 
         self.controlleur = controlleur
+        self.filtre_termines_seulement = False
         self.show_page()
 
     # Afficher la liste des tournois
     def show_page(self):
+        for widget in self.winfo_children():
+            widget.destroy()
+
         ctk.CTkLabel(
             self,
             text="Tournois existants",
@@ -39,12 +43,23 @@ class Page_Rechercher_Tournoi(ctk.CTkFrame):
             lambda event: self.actualiser()
         )
 
+        # Bouton pour filtrer uniquement les tournois termines
+        self.bouton_filtre_termines = ctk.CTkButton(
+            self,
+            text="Terminés seulement : OFF",
+            width=210,
+            fg_color="#475569",
+            hover_color="#334155",
+            command=self.basculer_filtre_termines
+        )
+        self.bouton_filtre_termines.pack(pady=(2, 6))
+
         self.zone = ctk.CTkScrollableFrame(
             self,
             width=550,
-            height=245
+            height=210
         )
-        self.zone.pack(pady=7)
+        self.zone.pack(pady=5)
 
         ctk.CTkButton(
             self,
@@ -54,27 +69,57 @@ class Page_Rechercher_Tournoi(ctk.CTkFrame):
 
         self.actualiser()
 
+    # Activer / desactiver le filtre des tournois termines
+    def basculer_filtre_termines(self):
+        self.filtre_termines_seulement = not self.filtre_termines_seulement
+
+        if self.filtre_termines_seulement:
+            self.bouton_filtre_termines.configure(
+                text="Terminés seulement : ON",
+                fg_color="#16a34a",
+                hover_color="#15803d"
+            )
+        else:
+            self.bouton_filtre_termines.configure(
+                text="Terminés seulement : OFF",
+                fg_color="#475569",
+                hover_color="#334155"
+            )
+
+        self.actualiser()
+
     # Mettre a jour la liste des tournois trouves
     def actualiser(self):
         for widget in self.zone.winfo_children():
             widget.destroy()
 
-        self.resultats = self.controlleur.mes_tournois.rechercher(
+        tournois_filtres = self.controlleur.mes_tournois.rechercher(
             self.recherche.get()
         )
 
+        if self.filtre_termines_seulement:
+            tournois_filtres = [
+                t for t in tournois_filtres
+                if not t.get("enCours", False)
+            ]
+
+        self.resultats = tournois_filtres
+
         if not self.resultats:
+            message = (
+                "Aucun tournoi terminé trouvé."
+                if self.filtre_termines_seulement
+                else "Aucun tournoi trouvé."
+            )
             ctk.CTkLabel(
                 self.zone,
-                text="Aucun tournoi trouvé."
+                text=message
             ).pack(pady=10)
-
-            
+            return
 
         # Creer un bouton pour chaque tournoi trouve
         for tournoi in self.resultats:
-
-            if tournoi['enCours']:
+            if tournoi["enCours"]:
                 ctk.CTkButton(
                     self.zone,
                     width=510,
@@ -84,11 +129,8 @@ class Page_Rechercher_Tournoi(ctk.CTkFrame):
                         f"Ronde {len(tournoi['rondes'])}"
                     ),
                     command=lambda t=tournoi: self.ouvrir(t)
-                    ).pack(pady=4)
+                ).pack(pady=4)
             else:
-
-
-
                 ctk.CTkButton(
                     self.zone,
                     width=510,
@@ -119,9 +161,8 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
         self.controlleur = controlleur
         self.tournoi = controlleur.tournoi_actuel
 
-        #conserver les scores et les choix de matchs
-        self.saisies=[]
-
+        # conserver les scores et les choix de matchs
+        self.saisies = []
 
         self.show_page()
 
@@ -147,7 +188,7 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
         tournoi = self.tournoi
         banque = self.controlleur.mes_tournois
 
-        #reinitialiser les widgets de saisie
+        # reinitialiser les widgets de saisie
         self.saisies = []
 
         ctk.CTkLabel(
@@ -191,14 +232,13 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
             ).pack()
 
         elif not self.tournoi["enCours"]:
-
             ctk.CTkLabel(
                 zone,
                 text="LE TOURNOI EST TERMINÉ",
                 font=("Arial", 18, "bold"),
                 text_color="green"
             ).pack(pady=20)
-            
+
         else:
             # Afficher tous les matchs de la ronde actuelle
             for indice, match in enumerate(tournoi["rondes"][-1]):
@@ -208,8 +248,7 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
                 self.joueur1 = self.nom_joueur(match["a"])
                 self.joueur2 = self.nom_joueur(match["b"])
 
-
-                #nom premier joueur
+                # nom premier joueur
                 ctk.CTkLabel(
                     ligne,
                     text=self.joueur1,
@@ -226,15 +265,15 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
                     self.saisies.append(None)
                     continue
 
-                #Point marque par premier joueur
-                score_a=ctk.CTkEntry(
+                # Point marque par premier joueur
+                score_a = ctk.CTkEntry(
                     ligne,
                     width=45,
                     placeholder_text="Pts"
                 )
                 score_a.pack(side="left", padx=2)
 
-                #Afficher les anciens score si match enregeistre
+                # Afficher les anciens score si match enregeistre
                 if match.get("points_a") is not None:
                     score_a.insert(0, str(match["points_a"]))
 
@@ -243,9 +282,8 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
                     text=" - "
                 ).pack(side="left")
 
-
-                #Point marque par deuxieme joueur
-                score_b=ctk.CTkEntry(
+                # Point marque par deuxieme joueur
+                score_b = ctk.CTkEntry(
                     ligne,
                     width=45,
                     placeholder_text="Pts"
@@ -262,17 +300,15 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
                     text=self.joueur2,
                     width=135
                 ).pack(side="left", padx=3)
-                # Choix des resultats possibles
-                options = {
-                    None: "À jouer",
-                    "A": "Victoire joueur 1",
-                    "B": "Victoire joueur 2",
-                    "N": "Match nul"
-                }
 
                 combo = ctk.CTkComboBox(
                     ligne,
-                    values=["À jouer","Victoire de: " + self.joueur1, "Victoire de: " + self.joueur2, "Match nul"],
+                    values=[
+                        "À jouer",
+                        "Victoire de: " + self.joueur1,
+                        "Victoire de: " + self.joueur2,
+                        "Match nul"
+                    ],
                     width=150,
                     state="readonly"
                 )
@@ -310,16 +346,16 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
         # Creer un graphique a partir du classement Pandas
         figure, axe = plt.subplots(figsize=(6, 2.4))
 
-        self.noms = [
+        noms = [
             self.nom_joueur(pid)
             for pid in classement["ID"]
         ]
 
-        self.points = classement["Points"].tolist()
+        points = classement["Points"].tolist()
 
         axe.barh(
-            self.noms[::-1],
-            self.points[::-1]
+            noms[::-1],
+            points[::-1]
         )
 
         axe.set_xlabel("Points")
@@ -356,14 +392,6 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
             command=lambda: self.controlleur.changer_page(
                 Page_Rechercher_Tournoi
             )
-        ).pack(side="left", padx=10)
-
-        Bouton_voir_graphiques_onglet = ctk.CTkButton(
-            boutons,
-            text="Voir le graphique dans un nouvel onglet",
-            width=160,
-            command=lambda: self.controlleur.changer_page(
-                Page_onglet_graphique)
         ).pack(side="left", padx=10)
 
         #Enregistrer sans creer une nouvelle ronde a la derniere
