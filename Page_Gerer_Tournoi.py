@@ -3,6 +3,7 @@ from tkinter import messagebox
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from accueil import Accueil
+from Page_onglet_graphique import Page_onglet_graphique
 
 
 # PAGE POUR RECHERCHER LES TOURNOIS EXISTANTS
@@ -309,16 +310,16 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
         # Creer un graphique a partir du classement Pandas
         figure, axe = plt.subplots(figsize=(6, 2.4))
 
-        noms = [
+        self.noms = [
             self.nom_joueur(pid)
             for pid in classement["ID"]
         ]
 
-        points = classement["Points"].tolist()
+        self.points = classement["Points"].tolist()
 
         axe.barh(
-            noms[::-1],
-            points[::-1]
+            self.noms[::-1],
+            self.points[::-1]
         )
 
         axe.set_xlabel("Points")
@@ -355,6 +356,14 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
             command=lambda: self.controlleur.changer_page(
                 Page_Rechercher_Tournoi
             )
+        ).pack(side="left", padx=10)
+
+        Bouton_voir_graphiques_onglet = ctk.CTkButton(
+            boutons,
+            text="Voir le graphique dans un nouvel onglet",
+            width=160,
+            command=lambda: self.controlleur.changer_page(
+                Page_onglet_graphique)
         ).pack(side="left", padx=10)
 
         #Enregistrer sans creer une nouvelle ronde a la derniere
