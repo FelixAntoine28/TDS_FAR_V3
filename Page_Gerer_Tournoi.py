@@ -1,7 +1,5 @@
 import customtkinter as ctk
 from tkinter import messagebox
-import matplotlib.pyplot as plt
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from accueil import Accueil
 from Page_onglet_graphique import Page_onglet_graphique
 
@@ -179,7 +177,7 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
 
         return f"Joueur #{pid}"
 
-    # Afficher la page avec les matchs, le classement et le graphique
+    # Afficher la page avec les matchs et le classement
     def show_page(self):
         # Supprimer les anciens elements avant de les reconstruire
         for widget in self.winfo_children():
@@ -207,17 +205,16 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
             text_color="black"
         ).pack()
 
-        # Creer trois onglets
+        # Creer les onglets
         onglets = ctk.CTkTabview(
             self,
             width=730,
-            height=288
+            height=245
         )
         onglets.pack(pady=3)
 
         onglets.add("Matchs")
         onglets.add("Classement")
-        onglets.add("Graphique")
 
         # ONGLET MATCHS
         zone = ctk.CTkScrollableFrame(
@@ -318,7 +315,7 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
                 combo.pack(side="left", padx=3)
 
                 # Conserver widgets pour enregistrer la ronde
-                self.saisies.append((combo, score_a, score_b , self.joueur1 , self.joueur2))  
+                self.saisies.append((combo, score_a, score_b, self.joueur1, self.joueur2))
 
         # ONGLET CLASSEMENT
         classement = banque.classement(tournoi)
@@ -342,71 +339,47 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
                 )
             ).pack(anchor="w", pady=3)
 
-        # ONGLET GRAPHIQUE
-        # Creer un graphique a partir du classement Pandas
-        figure, axe = plt.subplots(figsize=(6, 2.4))
-
-        noms = [
-            self.nom_joueur(pid)
-            for pid in classement["ID"]
-        ]
-
-        points = classement["Points"].tolist()
-
-        axe.barh(
-            noms[::-1],
-            points[::-1]
-        )
-
-        axe.set_xlabel("Points")
-        axe.set_title("Classement du tournoi")
-
-        figure.tight_layout()
-
-        # Integrer le graphique Matplotlib dans CustomTkinter
-        graphique = FigureCanvasTkAgg(
-            figure,
-            master=onglets.tab("Graphique")
-        )
-
-        graphique.draw()
-
-        graphique.get_tk_widget().pack(
-            fill="both",
-            expand=True
-        )
-
-        plt.close(figure)
-
         # BOUTONS DE NAVIGATION
         boutons = ctk.CTkFrame(
             self,
             fg_color="white"
         )
-        boutons.pack(pady=5)
+        boutons.pack(pady=8)
 
         ctk.CTkButton(
             boutons,
             text="Retour aux tournois",
-            width=160,
+            width=155,
             command=lambda: self.controlleur.changer_page(
                 Page_Rechercher_Tournoi
             )
-        ).pack(side="left", padx=10)
+        ).pack(side="left", padx=8)
 
-        #Enregistrer sans creer une nouvelle ronde a la derniere
+        ctk.CTkButton(
+            boutons,
+            text="Voir le graphique",
+            width=155,
+            command=lambda: self.controlleur.changer_page(
+                Page_onglet_graphique
+            )
+        ).pack(side="left", padx=8)
+
+        # Enregistrer sans creer une nouvelle ronde a la derniere
         derniere_ronde = (len(tournoi["rondes"]) >= tournoi["nbRondes"])
 
-            #Si le tournois est en cours on veut le bouton, sinon non
+        # Si le tournois est en cours on veut le bouton, sinon non
         if tournoi["enCours"]:
             self.bouton_enregistrer = ctk.CTkButton(
                 boutons,
-                text=("Enregistrer la ronde"
-                    if derniere_ronde 
-                    else "Ronde suivante"),
-                width=175,
-                command= self.prochaine_ronde
-            ).pack(side="left", padx=10)
+                text=(
+                    "Enregistrer la ronde"
+                    if derniere_ronde
+                    else "Ronde suivante"
+                ),
+                width=165,
+                command=self.prochaine_ronde
+            )
+            self.bouton_enregistrer.pack(side="left", padx=8)
 
     # Enregistrer les resultats de la ronde actuelle
     def prochaine_ronde(self):
@@ -434,7 +407,6 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
                 else:
                     self.resultat = None
 
-            
                 self.resultats.append((
                     self.resultat,
                     score_a.get(),
@@ -466,7 +438,6 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
                 val_a = int(score_a.get()) if score_a.get() else 0
                 val_b = int(score_b.get()) if score_b.get() else 0
 
-
                 # On modifie les points pour / points contre
                 self.participant_1.points[0] += val_a
                 self.participant_1.points[1] += val_b
@@ -485,10 +456,8 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
                     self.participant_1.fiche[2] += 1  # Égalité J1
                     self.participant_2.fiche[2] += 1  # Égalité J2
 
-
             if len(self.tournoi["rondes"]) < self.tournoi["nbRondes"]:
                 banque.prochaine_ronde(self.tournoi)
-            
 
             else:
                 messagebox.showinfo(
@@ -496,7 +465,7 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
                     "Derniere ronde enregistrée"
                 )
 
-                #On augmente le nomre de tournois joués
+                # On augmente le nomre de tournois joués
                 for index, saisie in enumerate(self.saisies):
                     if saisie is None:
                         continue  # Ignorer les repos
@@ -509,13 +478,7 @@ class Page_Gerer_Tournoi(ctk.CTkFrame):
                     self.participant_1.nbTournoi += 1
                     self.participant_2.nbTournoi += 1
 
-
-
                 self.tournoi["enCours"] = False
-
-    
-
-
 
             self.show_page()
 
