@@ -41,10 +41,11 @@ class MainApp(ctk.CTk):
         self.page_actuelle.pack(fill="both", expand=True)
 
     def exporter_sauvegarde_zip(self):
-        # Sauvegarder d'abord l'état actuel dans les CSV
+        # Sauvegarder d'abord l'état actuel dans les CSV (fonctions de Damien)
         self.mes_participants.sauvegarder(self.fichier_participants)
         self.mes_tournois.sauvegarder()
 
+        # fenetre pour choisir ou mettre le dossier zip
         fichier_zip = filedialog.asksaveasfilename(
             title="Exporter la sauvegarde",
             defaultextension=".zip",
@@ -54,16 +55,17 @@ class MainApp(ctk.CTk):
         if not fichier_zip:
             return
 
+        # construire le zip
         fichiers_csv = [
             Path(self.fichier_participants),
             Path(self.mes_tournois.fichier),
             Path(self.mes_tournois.fichier_matchs),
         ]
 
-        with zipfile.ZipFile(fichier_zip, mode="w", compression=zipfile.ZIP_DEFLATED) as archive:
+        with zipfile.ZipFile(fichier_zip, mode="w", compression=zipfile.ZIP_DEFLATED) as archive: #compresse les ficheirs
             for chemin in fichiers_csv:
                 if chemin.exists():
-                    archive.write(chemin, arcname=chemin.name)
+                    archive.write(chemin, arcname=chemin.name) #on garde les nomsdans l'archive
 
         # Remettre à zéro dans l'application et réécrire les CSV avec leurs colonnes
         self.mes_participants.banqueParticipant = []
@@ -75,20 +77,23 @@ class MainApp(ctk.CTk):
         self.tournoi_actuel = None
         self.participant_actuel = None
 
+        #empeche le plantage si l'utilisateur change de page pendant l'exportation
         if isinstance(self.page_actuelle, Accueil):
             self.page_actuelle.show_accueil()
 
+        # message de confirmartion
         messagebox.showinfo(
             "Exportation et remise à zéro",
             f"Sauvegarde exportée dans :\n{fichier_zip}\n\nLes données ont été remises à zéro dans l'application.",
         )
 
     def importer_sauvegarde_zip(self):
+        # boite de dialogue
         fichier_zip = filedialog.askopenfilename(
             title="Importer une sauvegarde",
             filetypes=[("Archive ZIP", "*.zip")],
         )
-        if not fichier_zip:
+        if not fichier_zip:   # empeche le plantage si il ne prend pas de fichier
             return
 
         noms_attendus = [
@@ -100,25 +105,27 @@ class MainApp(ctk.CTk):
         try:
             with zipfile.ZipFile(fichier_zip, mode="r") as archive:
                 noms_dans_zip = set(archive.namelist())
-                manquants = [nom for nom in noms_attendus if nom not in noms_dans_zip]
+                manquants = [nom for nom in noms_attendus if nom not in noms_dans_zip] # fichier qu'on a besoin mais qui n'existe pas
 
                 if manquants:
+                    #prévenir l'utilsateur si y manque des fichiers
                     messagebox.showerror(
                         "Importation impossible",
                         "Fichiers manquants dans l'archive :\n" + ", ".join(manquants),
                     )
                     return
 
-                for nom in noms_attendus:
+                for nom in noms_attendus: # récupérer les fichiers archivés avec les noms
                     destination = Path(nom)
                     destination.parent.mkdir(parents=True, exist_ok=True)
                     with archive.open(nom) as source, open(destination, mode="wb") as cible:
                         cible.write(source.read())
 
-        except zipfile.BadZipFile:
+        except zipfile.BadZipFile: # que le fichier zip n'Est pas corrompu
             messagebox.showerror("Erreur", "Le fichier sélectionné n'est pas une archive .zip valide.")
             return
 
+        # charger les données, comme si on réouvrait l'Application
         self.mes_participants.charger(self.fichier_participants)
         self.mes_tournois.charger()
         self.tournoi_actuel = None

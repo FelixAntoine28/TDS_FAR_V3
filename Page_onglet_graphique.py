@@ -9,13 +9,14 @@ class Page_onglet_graphique(ctk.CTkFrame):
         self.master = master
         self.controlleur = controlleur
 
-        # Un peu plus gros et carré au départ + options personnalisables
+        # paramètres de départ
         self.largeur_fig = 3.2
         self.hauteur_fig = 3.2
         self.epaisseur_barres = 0.6
         self.couleur_barres = "#2563eb"
         self.type_graphique = "Barres"  # "Barres" ou "Circulaire"
 
+        # 
         self.fig = None
         self.ax = None
         self.canvas = None
@@ -32,7 +33,7 @@ class Page_onglet_graphique(ctk.CTkFrame):
     # Retrouver le nom d'un joueur avec son ID
     def nom_joueur(self, pid):
         if pid is None:
-            return "REPOS"
+            return "REPOS" # si le joueur n'est pas actif
 
         participants = getattr(self.controlleur, "mes_participants", None)
         banque = getattr(participants, "banqueParticipant", []) if participants else []
@@ -41,13 +42,14 @@ class Page_onglet_graphique(ctk.CTkFrame):
             if int(joueur.id) == int(pid):
                 return joueur.nom
 
-        return f"Joueur #{pid}"
+        return f"Joueur #{pid}" # si on ne trouve pas le nom, on l'appel joueur #id
+
 
     def _charger_donnees_classement(self):
         tournoi = getattr(self.controlleur, "tournoi_actuel", None)
         banque = getattr(self.controlleur, "mes_tournois", None)
 
-        if tournoi is None or banque is None:
+        if tournoi is None or banque is None: # si aucun tournoi est séxlectionné (devrait pas arriver)
             return None, [], []
 
         nom_tournoi = (
@@ -60,9 +62,11 @@ class Page_onglet_graphique(ctk.CTkFrame):
         if classement is None or classement.empty:
             return nom_tournoi, [], []
 
+        # axes du graphiquess
         noms = [self.nom_joueur(pid) for pid in classement["ID"]]
         points = classement["Points"].tolist()
         return nom_tournoi, noms, points
+
 
     def _tracer_graphique(self):
         if not self.noms or not self.points:
@@ -77,12 +81,13 @@ class Page_onglet_graphique(ctk.CTkFrame):
         )
 
         if self.type_graphique == "Circulaire":
-            valeurs_pie = self.points if sum(self.points) > 0 else [1] * len(self.points)
+            valeurs_pie = self.points if sum(self.points) > 0 else [1] * len(self.points) # attribuer les valeurs
             palette_autres = ["#16a34a", "#dc2626", "#7c3aed", "#f59e0b", "#06b6d4"]
             couleurs_pie = [
                 "#2563eb" if i == 0 else palette_autres[(i - 1) % len(palette_autres)]
                 for i in range(len(valeurs_pie))
             ]
+            # paramêtre du graphqiue circulaire
             self.ax.pie(
                 valeurs_pie,
                 labels=self.noms,
@@ -93,6 +98,7 @@ class Page_onglet_graphique(ctk.CTkFrame):
             )
             self.ax.set(aspect="equal")
         else:
+            # on a un graphique a bar
             self.ax.bar(
                 self.noms,
                 self.points,
@@ -105,6 +111,7 @@ class Page_onglet_graphique(ctk.CTkFrame):
         self.ax.set_title("Classement du tournoi")
         self.fig.tight_layout()
 
+        # si jamais la page s'était mal fermer
         if self.canvas is not None:
             self.canvas.get_tk_widget().destroy()
 
@@ -115,10 +122,11 @@ class Page_onglet_graphique(ctk.CTkFrame):
         widget.pack(anchor="center", expand=True)
 
     def _mettre_a_jour_etat_options(self):
-        est_circulaire = self.type_graphique == "Circulaire"
-        etat = "disabled" if est_circulaire else "normal"
+        est_circulaire = self.type_graphique == "Circulaire" # bool pour faciliter la lecture
+        etat = "disabled" if est_circulaire else "normal" # enkever les parametres inutiles en graphiques circulaire.
         couleur_texte = "#94a3b8" if est_circulaire else "black"
 
+        #configurer les états (largeur ne change pas)
         if self.slider_hauteur is not None:
             self.slider_hauteur.configure(state=etat)
         if self.slider_epaisseur is not None:
@@ -129,6 +137,7 @@ class Page_onglet_graphique(ctk.CTkFrame):
         for lbl in self.labels_desactivables:
             lbl.configure(text_color=couleur_texte)
 
+    # En changeant des paramètres, ce sont ses fonctions qui vont retracer le graphique
     def _changer_type_graphique(self, choix):
         self.type_graphique = choix
         self._mettre_a_jour_etat_options()
@@ -157,6 +166,7 @@ class Page_onglet_graphique(ctk.CTkFrame):
         self._tracer_graphique()
 
     def _construire_barre_options(self, parent):
+        #frame en bas avec les options
         barre = ctk.CTkFrame(parent, fg_color="#f1f5f9", corner_radius=10)
         barre.pack(side="bottom", fill="x", padx=15, pady=(4, 8))
         self.labels_desactivables = []
@@ -178,7 +188,7 @@ class Page_onglet_graphique(ctk.CTkFrame):
         menu_type.set(self.type_graphique)
         menu_type.pack(side="left", padx=(0, 10), pady=6)
 
-        # Option 2 : Largeur
+        # Largeur
         ctk.CTkLabel(
             barre,
             text="Largeur",
@@ -204,7 +214,7 @@ class Page_onglet_graphique(ctk.CTkFrame):
             font=("Arial", 11),
         )
         lbl_hauteur.pack(side="left", padx=(4, 4), pady=6)
-        self.labels_desactivables.append(lbl_hauteur)
+        self.labels_desactivables.append(lbl_hauteur) # pour être désactivé si on change de graphique
 
         self.slider_hauteur = ctk.CTkSlider(
             barre,
@@ -252,7 +262,7 @@ class Page_onglet_graphique(ctk.CTkFrame):
             width=85,
             command=self._changer_couleur,
         )
-        self.menu_couleur.set("Bleu")
+        self.menu_couleur.set("Bleu") # couleur de départ
         self.menu_couleur.pack(side="left", padx=(0, 10), pady=6)
 
         self._mettre_a_jour_etat_options()
