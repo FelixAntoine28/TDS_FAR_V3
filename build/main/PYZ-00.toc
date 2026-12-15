@@ -1,16 +1,16 @@
 ('C:\\Users\\felix\\OneDrive - Cegep de '
- 'Sherbrooke\\session_3\\prog\\projet_individuel\\tournois_des_sports_Felix_Antoine\\build\\main\\PYZ-00.pyz',
+ 'Sherbrooke\\session_3\\prog\\TDS_FAR_V3\\build\\main\\PYZ-00.pyz',
  [('BanqueDeParticipant',
    'C:\\Users\\felix\\OneDrive - Cegep de '
-   'Sherbrooke\\session_3\\prog\\projet_individuel\\tournois_des_sports_Felix_Antoine\\BanqueDeParticipant.py',
+   'Sherbrooke\\session_3\\prog\\TDS_FAR_V3\\BanqueDeParticipant.py',
    'PYMODULE'),
   ('BanqueTournois',
    'C:\\Users\\felix\\OneDrive - Cegep de '
-   'Sherbrooke\\session_3\\prog\\projet_individuel\\tournois_des_sports_Felix_Antoine\\BanqueTournois.py',
+   'Sherbrooke\\session_3\\prog\\TDS_FAR_V3\\BanqueTournois.py',
    'PYMODULE'),
   ('CerclePourcentage',
    'C:\\Users\\felix\\OneDrive - Cegep de '
-   'Sherbrooke\\session_3\\prog\\projet_individuel\\tournois_des_sports_Felix_Antoine\\CerclePourcentage.py',
+   'Sherbrooke\\session_3\\prog\\TDS_FAR_V3\\CerclePourcentage.py',
    'PYMODULE'),
   ('IPython',
    'C:\\Users\\felix\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\IPython\\__init__.py',
@@ -629,35 +629,35 @@
    'PYMODULE'),
   ('Page_Creer_tournoi_Choisir_Categorie',
    'C:\\Users\\felix\\OneDrive - Cegep de '
-   'Sherbrooke\\session_3\\prog\\projet_individuel\\tournois_des_sports_Felix_Antoine\\Page_Creer_tournoi_Choisir_Categorie.py',
+   'Sherbrooke\\session_3\\prog\\TDS_FAR_V3\\Page_Creer_tournoi_Choisir_Categorie.py',
    'PYMODULE'),
   ('Page_Creer_tournoi_Choisir_Participants',
    'C:\\Users\\felix\\OneDrive - Cegep de '
-   'Sherbrooke\\session_3\\prog\\projet_individuel\\tournois_des_sports_Felix_Antoine\\Page_Creer_tournoi_Choisir_Participants.py',
+   'Sherbrooke\\session_3\\prog\\TDS_FAR_V3\\Page_Creer_tournoi_Choisir_Participants.py',
    'PYMODULE'),
   ('Page_Gerer_Participants',
    'C:\\Users\\felix\\OneDrive - Cegep de '
-   'Sherbrooke\\session_3\\prog\\projet_individuel\\tournois_des_sports_Felix_Antoine\\Page_Gerer_Participants.py',
+   'Sherbrooke\\session_3\\prog\\TDS_FAR_V3\\Page_Gerer_Participants.py',
    'PYMODULE'),
   ('Page_Gerer_Tournoi',
    'C:\\Users\\felix\\OneDrive - Cegep de '
-   'Sherbrooke\\session_3\\prog\\projet_individuel\\tournois_des_sports_Felix_Antoine\\Page_Gerer_Tournoi.py',
+   'Sherbrooke\\session_3\\prog\\TDS_FAR_V3\\Page_Gerer_Tournoi.py',
    'PYMODULE'),
   ('Page_creer_un_participant',
    'C:\\Users\\felix\\OneDrive - Cegep de '
-   'Sherbrooke\\session_3\\prog\\projet_individuel\\tournois_des_sports_Felix_Antoine\\Page_creer_un_participant.py',
+   'Sherbrooke\\session_3\\prog\\TDS_FAR_V3\\Page_creer_un_participant.py',
    'PYMODULE'),
   ('Page_onglet_graphique',
    'C:\\Users\\felix\\OneDrive - Cegep de '
-   'Sherbrooke\\session_3\\prog\\projet_individuel\\tournois_des_sports_Felix_Antoine\\Page_onglet_graphique.py',
+   'Sherbrooke\\session_3\\prog\\TDS_FAR_V3\\Page_onglet_graphique.py',
    'PYMODULE'),
   ('Page_visualiser_participant',
    'C:\\Users\\felix\\OneDrive - Cegep de '
-   'Sherbrooke\\session_3\\prog\\projet_individuel\\tournois_des_sports_Felix_Antoine\\Page_visualiser_participant.py',
+   'Sherbrooke\\session_3\\prog\\TDS_FAR_V3\\Page_visualiser_participant.py',
    'PYMODULE'),
   ('Participant',
    'C:\\Users\\felix\\OneDrive - Cegep de '
-   'Sherbrooke\\session_3\\prog\\projet_individuel\\tournois_des_sports_Felix_Antoine\\Participant.py',
+   'Sherbrooke\\session_3\\prog\\TDS_FAR_V3\\Participant.py',
    'PYMODULE'),
   ('__future__',
    'C:\\Users\\felix\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\__future__.py',
@@ -793,7 +793,7 @@
    'PYMODULE'),
   ('accueil',
    'C:\\Users\\felix\\OneDrive - Cegep de '
-   'Sherbrooke\\session_3\\prog\\projet_individuel\\tournois_des_sports_Felix_Antoine\\accueil.py',
+   'Sherbrooke\\session_3\\prog\\TDS_FAR_V3\\accueil.py',
    'PYMODULE'),
   ('annotationlib',
    'C:\\Users\\felix\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\annotationlib.py',
